@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Transylvania Launchpad",
-  description: "Invest in the future of Cluj-Napoca Tech",
+  title: "Genesis Launchpad | Early-Stage Startup Funding",
+  description: "The premier trustless platform for raising capital on Sui.",
 };
 
 export default function RootLayout({

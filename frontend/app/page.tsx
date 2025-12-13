@@ -61,7 +61,7 @@ export default function Home() {
               transition={{ delay: 0.2 }}
               className="text-xl text-slate-300 mb-8 max-w-2xl leading-relaxed"
             >
-              The first <span className="text-white font-semibold">Trustless Launchpad</span> on Sui.
+              The first <span className="text-white font-semibold">Genesis Launchpad</span> on Sui.
               We protect your capital with on-chain Escrow Vaults and automatic Soft-Cap refunds.
             </motion.p>
 
