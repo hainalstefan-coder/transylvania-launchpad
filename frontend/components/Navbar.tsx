@@ -19,6 +19,9 @@ export function Navbar() {
                 <Link href="/create" className="text-sm font-medium hover:text-purple-300 transition-colors">
                     Issue Equity
                 </Link>
+                <Link href="/partners" className="text-sm font-medium hover:text-purple-300 transition-colors">
+                    Partners
+                </Link>
 
                 {account && isKycRequired && (
                     <Link href="/kyc" className="px-4 py-2 bg-yellow-500/10 text-yellow-400 border border-yellow-500/50 rounded-lg text-sm font-bold hover:bg-yellow-500/20 transition-all flex items-center gap-2">
