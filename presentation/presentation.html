@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Genesis Launchpad - Pitch Deck</title>
+    <style>
+        :root {
+            --bg-color: #0f0a1e;
+            --text-color: #e2e8f0;
+            --accent-color: #9333ea;
+            --secondary-color: #3b82f6;
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --gradient-1: linear-gradient(135deg, #9333ea 0%, #3b82f6 100%);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Background Effects */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        .orb-1 {
+            top: -20%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(147, 51, 234, 0.25), transparent);
+        }
+
+        .orb-2 {
+            bottom: -20%;
+            left: -10%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.2), transparent);
+        }
+
+        /* Slides Container */
+        .slides-container {
+            height: 100%;
+            width: 100%;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 2rem 10%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            transform: translate3d(100px, 0, 0) scale(0.95);
+            transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            pointer-events: all;
+            z-index: 10;
+            visibility: visible;
+        }
+
+        .slide.prev {
+            opacity: 0;
+            transform: translate3d(-100px, 0, 0) scale(0.95);
+            visibility: hidden;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 3.5rem;
+            margin: 0 0 1.5rem 0;
+            background: linear-gradient(to right, #fff, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.1;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            margin: 0 0 2rem 0;
+            color: #fff;
+            position: relative;
+            display: inline-block;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--gradient-1);
+            margin: 1rem auto 0 auto;
+            border-radius: 2px;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+        }
+
+        p,
+        li {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+            max-width: 900px;
+        }
+
+        strong {
+            color: white;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            display: inline-block;
+        }
+
+        li {
+            margin-bottom: 1rem;
+            padding-left: 2rem;
+            position: relative;
+        }
+
+        li::before {
+            content: "➜";
+            color: var(--accent-color);
+            position: absolute;
+            left: 0;
+        }
+
+        blockquote {
+            border-left: 4px solid var(--accent-color);
+            margin: 2rem 0;
+            padding-left: 1.5rem;
+            font-style: italic;
+            font-size: 1.4rem;
+            color: #94a3b8;
+            background: linear-gradient(90deg, rgba(147, 51, 234, 0.1), transparent);
+            padding: 1.5rem;
+            border-radius: 0 1rem 1rem 0;
+        }
+
+        /* Components */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px -10px rgba(147, 51, 234, 0.3);
+            border-color: rgba(147, 51, 234, 0.3);
+        }
+
+        .team-card {
+            border-top: 4px solid var(--accent-color);
+        }
+
+        /* Comparison Table */
+        .comparison-container {
+            width: 100%;
+            max-width: 1100px;
+            margin-top: 2rem;
+            background: var(--card-bg);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .feature-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .feature-table th,
+        .feature-table td {
+            text-align: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 1.1rem;
+        }
+
+        .feature-table th {
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.9rem;
+        }
+
+        .feature-table td:first-child {
+            text-align: left;
+            font-weight: bold;
+            color: white;
+        }
+
+        .highlight-col {
+            background: rgba(147, 51, 234, 0.1);
+            border-radius: 1rem;
+        }
+
+        .highlight-cell {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        /* Visualizations */
+        .chart-container {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4rem;
+            height: 350px;
+            width: 100%;
+            max-width: 900px;
+            margin: 3rem auto;
+            position: relative;
+        }
+
+        .chart-bar {
+            width: 15%;
+            border-radius: 1rem 1rem 0 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 1rem;
+            transition: height 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+
+        .chart-bar span.value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .chart-bar span.label {
+            position: absolute;
+            bottom: -40px;
+            width: 150px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        .bar-1 {
+            height: 20%;
+            background: rgba(59, 130, 246, 0.3);
+            border: 1px solid #3b82f6;
+        }
+
+        .bar-2 {
+            height: 50%;
+            background: rgba(168, 85, 247, 0.3);
+            border: 1px solid #a855f7;
+        }
+
+        .bar-3 {
+            height: 100%;
+            background: rgba(34, 197, 94, 0.3);
+            border: 1px solid #22c55e;
+        }
+
+        /* Controls */
+        .controls {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        button.nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        button.nav-btn:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s;
+            z-index: 100;
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            font-family: monospace;
+            opacity: 0.5;
+        }
+
+        .logo-box {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem auto;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="slides-container" id="slides-container">
+
+        <!-- Slide 1: Title -->
+        <article class="slide active">
+            <div class="logo-box" style="background: transparent; border: none; width: 120px; height: 120px;">
+                <img src="./logo.png" alt="Genesis Logo" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+            <h3 style="letter-spacing: 0.3em; margin-bottom: 2rem;">GENESIS LAUNCHPAD</h3>
+            <h1>The Future of <br><span style="color: #c084fc;">Decentralized VC</span></h1>
+            <p>Secure. Transparent. Compliant.</p>
+            <div style="margin-top: 3rem;">
+                <button class="nav-btn" onclick="nextSlide()">Start Presentation</button>
+            </div>
+        </article>
+
+        <!-- Slide 2: The Team -->
+        <article class="slide">
+            <h2>Our Team</h2>
+            <div class="card-grid" style="grid-template-columns: 1fr 1fr; max-width: 900px;">
+                <div class="card team-card">
+                    <h3 style="color: white; font-size: 1.8rem; margin-bottom: 0.5rem;">Caia Anton</h3>
+                    <p style="color: var(--accent-color); font-weight: bold; margin-bottom: 1.5rem;">Co-Founder</p>
+                    <p>AI Ambassador & Senior Java Engineer at BT.</p>
+                    <p style="font-size: 0.95rem; margin-top: 1rem; color: #94a3b8;">5+ years building solutions for
+                        investors & asset management. Now pioneering AI adoption in fintech.</p>
+                </div>
+                <div class="card team-card">
+                    <h3 style="color: white; font-size: 1.8rem; margin-bottom: 0.5rem;">Stefan Hainal</h3>
+                    <p style="color: var(--accent-color); font-weight: bold; margin-bottom: 1.5rem;">Co-Founder</p>
+                    <p>Software Engineer.</p>
+                    <p style="font-size: 0.95rem; margin-top: 1rem; color: #94a3b8;">3 years experience bridging AI &
+                        Blockchain. Specialist in smart contract security and scalability.</p>
+                </div>
+            </div>
+        </article>
+
+        <!-- Slide 3: The Problem -->
+        <article class="slide">
+            <h2>The Problem</h2>
+            <div style="display: flex; gap: 4rem; align-items: center; max-width: 1100px;">
+                <div style="flex: 1; text-align: left;">
+                    <ul style="display: block;">
+                        <li><strong>Trust Deficit:</strong> Classic "rug pulls" have destroyed investor confidence in
+                            Web3.</li>
+                        <li><strong>Locked Liquidity:</strong> Startup equity is typically illiquid for 5-7 years.</li>
+                        <li><strong>Opaque Deal Flow:</strong> Retail investors are locked out of high-quality early
+                            rounds.</li>
+                        <li><strong>Regulatory Friction:</strong> Navigating global compliance (KYC/AML) is complex for
+                            founders.</li>
+                    </ul>
+                </div>
+                <div style="flex: 1;">
+                    <blockquote>
+                        "Investors don't stop investing because of risk. They stop because of lack of trust."
+                    </blockquote>
+                </div>
+            </div>
+        </article>
+
+        <!-- Slide 4: Who Is Our Client? -->
+        <article class="slide">
+            <h2>Who Is Our Client?</h2>
+            <div class="card-grid" style="grid-template-columns: 1fr 1fr; margin-top: 2rem;">
+                <div class="card">
+                    <h3 style="color: #60a5fa;">The Investor</h3>
+                    <p><strong>Retail & Accredited:</strong> Seeking high-yield assets but demanding bank-grade
+                        security.</p>
+                    <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 1.5rem 0;">
+                    <p><strong>Pain Point:</strong> Fear of total loss due to fraud (not market risk).</p>
+                    <p style="color: #4ade80; margin-top: 0.5rem;"><strong>Solution:</strong> Escrow Protection &
+                        Auto-Refunds.</p>
+                </div>
+                <div class="card">
+                    <h3 style="color: #c084fc;">The Founder</h3>
+                    <p><strong>Web3 & Tech Startups:</strong> From Idea phase to Scaling.</p>
+                    <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 1.5rem 0;">
+                    <p><strong>Pain Point:</strong> Fundraising is slow and expensive; Legal is complex.</p>
+                    <p style="color: #4ade80; margin-top: 0.5rem;"><strong>Solution:</strong> Fast global capital &
+                        streamlined compliance.</p>
+                </div>
+            </div>
+            <h3 style="margin-top: 3rem;">A Two-Sided Marketplace</h3>
+        </article>
+
+        <!-- Slide 5: The Solution -->
+        <article class="slide">
+            <h2>The Solution: Genesis</h2>
+            <div class="card-grid" style="grid-template-columns: repeat(2, 1fr); max-width: 900px;">
+                <div class="card">
+                    <h3 style="font-size: 3rem; margin-bottom: 0;">🛡️</h3>
+                    <h3>Trustless Escrow</h3>
+                    <p>Funds locked in smart contracts. Released only on milestones.</p>
+                </div>
+                <div class="card">
+                    <h3 style="font-size: 3rem; margin-bottom: 0;">💸</h3>
+                    <h3>Auto-Refunds</h3>
+                    <p>100% instant refund if soft-caps are missed. No admin keys.</p>
+                </div>
+                <div class="card">
+                    <h3 style="font-size: 3rem; margin-bottom: 0;">🪙</h3>
+                    <h3>Real Liquidity</h3>
+                    <p>Tokenized equity allows for immediate secondary market trading.</p>
+                </div>
+                <div class="card">
+                    <h3 style="font-size: 3rem; margin-bottom: 0;">🤖</h3>
+                    <h3>AI Sentinel</h3>
+                    <p>AI-reviewed milestones with <strong>TrustScore</strong> for automated validation.</p>
+                </div>
+            </div>
+        </article>
+
+        <!-- Slide 5b: Investor Flow -->
+        <article class="slide">
+            <h2>The Investor Journey</h2>
+            <p style="margin-bottom: 3rem; color: #60a5fa;">Seamless. Secure. Automated.</p>
+
+            <div style="display: flex; gap: 1rem; align-items: center; max-width: 1000px; width: 100%;">
+                <div class="card" style="flex: 1; padding: 1.5rem;">
+                    <h3 style="font-size: 2rem;">1</h3>
+                    <p><strong>Discover</strong></p>
+                    <p style="font-size: 0.9rem;">Browse vetted startups & verify transparency.</p>
+                </div>
+                <div style="font-size: 2rem; color: var(--accent-color);">➜</div>
+                <div class="card" style="flex: 1; padding: 1.5rem;">
+                    <h3 style="font-size: 2rem;">2</h3>
+                    <p><strong>Commit</strong></p>
+                    <p style="font-size: 0.9rem;">Deposit SUI. Funds held in <span style="color: #4ade80;">Escrow
+                            Vault</span>.</p>
+                </div>
+                <div style="font-size: 2rem; color: var(--accent-color);">➜</div>
+                <div class="card" style="flex: 1; padding: 1.5rem;">
+                    <h3 style="font-size: 2rem;">3</h3>
+                    <p><strong>Claim</strong></p>
+                    <p style="font-size: 0.9rem;">If Success: Receive Equity Tokens.<br>If Fail: Instant Refund.</p>
+                </div>
+            </div>
+        </article>
+
+        <!-- Slide 5c: Founder Flow -->
+        <article class="slide">
+            <h2>The Founder Journey</h2>
+            <p style="margin-bottom: 3rem; color: #c084fc;">Efficient Capital Formation.</p>
+
+            <div style="display: flex; gap: 1rem; align-items: center; max-width: 1000px; width: 100%;">
+                <div class="card" style="flex: 1; padding: 1.5rem;">
+                    <h3 style="font-size: 2rem;">1</h3>
+                    <p><strong>Apply</strong></p>
+                    <p style="font-size: 0.9rem;">Submit KYC & Project Details for verification.</p>
+                </div>
+                <div style="font-size: 2rem; color: var(--accent-color);">➜</div>
+                <div class="card" style="flex: 1; padding: 1.5rem;">
+                    <h3 style="font-size: 2rem;">2</h3>
+                    <p><strong>Deploy</strong></p>
+                    <p style="font-size: 0.9rem;">Set Soft/Hard Caps & Smart Contract Roadmap.</p>
+                </div>
+                <div style="font-size: 2rem; color: var(--accent-color);">➜</div>
+                <div class="card" style="flex: 1; padding: 1.5rem;">
+                    <h3 style="font-size: 2rem;">3</h3>
+                    <p><strong>Build</strong></p>
+                    <p style="font-size: 0.9rem;">Unlock funds sequentially by hitting milestones.</p>
+                </div>
+            </div>
+        </article>
+
+        <!-- Slide 6: Competitive Landscape -->
+        <article class="slide">
+            <h2>Competitive Landscape</h2>
+            <div class="comparison-container">
+                <table class="feature-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Feature</th>
+                            <th>SeedBlink <br><span style="font-size: 0.7rem; opacity: 0.7;">(TradFi Equity)</span></th>
+                            <th>Seedify <br><span style="font-size: 0.7rem; opacity: 0.7;">(Crypto Gaming)</span></th>
+                            <th class="highlight-col" style="color: var(--accent-color);">Genesis <br><span
+                                    style="font-size: 0.7rem; opacity: 0.7;">(Sui Launchpad)</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Asset Type</td>
+                            <td style="color: #94a3b8;">Paper Equity</td>
+                            <td style="color: #94a3b8;">Utility Tokens</td>
+                            <td class="highlight-cell">Tokenized Equity</td>
+                        </tr>
+                        <tr>
+                            <td>Liquidity</td>
+                            <td style="color: #ef4444;">Locked (5-7y)</td>
+                            <td style="color: #ef4444;">High Volatility</td>
+                            <td class="highlight-cell">Instant Secondary</td>
+                        </tr>
+                        <tr>
+                            <td>Protection</td>
+                            <td style="color: #94a3b8;">Legal Only</td>
+                            <td style="color: #ef4444;">None/Low</td>
+                            <td class="highlight-cell">Smart Contract Escrow</td>
+                        </tr>
+                        <tr>
+                            <td>Speed</td>
+                            <td style="color: #ef4444;">Months</td>
+                            <td style="color: #22c55e;">Days</td>
+                            <td class="highlight-cell">Real-time (Sui)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <!-- Slide 7: Market Potential -->
+        <article class="slide">
+            <h2>Market Potential</h2>
+            <div class="chart-container">
+                <div class="chart-bar bar-1">
+                    <span class="value">$500M</span>
+                    <span class="label">Initial Target (SOM)</span>
+                </div>
+                <div class="chart-bar bar-2">
+                    <span class="value">$10B+</span>
+                    <span class="label">Tokenized Assets (Growth)</span>
+                </div>
+                <div class="chart-bar bar-3">
+                    <span class="value">$600B+</span>
+                    <span class="label">Total Venture Market (TAM)</span>
+                </div>
+            </div>
+        </article>
+
+        <!-- Slide 8: Revenue Streams -->
+        <article class="slide">
+            <h2>Revenue Streams</h2>
+            <div class="card-grid" style="grid-template-columns: repeat(2, 1fr); max-width: 900px;">
+                <div class="card">
+                    <h3>1. Success Fees</h3>
+                    <p style="font-size: 1.5rem; color: #fff;">2%</p>
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem; color: #94a3b8;">On total funds raised by
+                        successful campaigns.</p>
+                </div>
+                <div class="card">
+                    <h3>2. Listing Fees</h3>
+                    <p style="font-size: 1.5rem; color: #fff;">Fixed</p>
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem; color: #94a3b8;">Paid in SUI for due diligence &
+                        deployment.</p>
+                </div>
+                <div class="card">
+                    <h3>3. Royalties</h3>
+                    <p style="font-size: 1.5rem; color: #fff;">1%</p>
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem; color: #94a3b8;">On all secondary market trades of
+                        tokens.</p>
+                </div>
+                <div class="card">
+                    <h3>4. Premium</h3>
+                    <p style="font-size: 1.5rem; color: #fff;">Services</p>
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem; color: #94a3b8;">Advisory, Legal, and Marketing
+                        packages.</p>
+                </div>
+            </div>
+            <div
+                style="margin-top: 3rem; padding: 1rem 2rem; background: rgba(34, 197, 94, 0.1); border-radius: 1rem; border: 1px solid rgba(34, 197, 94, 0.3);">
+                <h3 style="margin: 0; color: #4ade80;">Projected Year 1 Revenue: $2M+</h3>
+            </div>
+        </article>
+
+        <!-- Slide 9: Contact -->
+        <article class="slide">
+            <h1>Join the Revolution</h1>
+            <p style="font-size: 1.5rem; margin-bottom: 3rem;">Building the trust layer for the next generation of
+                unicorns.</p>
+
+            <div style="display: flex; gap: 2rem; justify-content: center;">
+                <div class="card" style="padding: 1.5rem 3rem;">
+                    <h3 style="margin: 0;">contact@genesis.sui</h3>
+                </div>
+                <div class="card" style="padding: 1.5rem 3rem;">
+                    <h3 style="margin: 0;">genesis.launchpad.io</h3>
+                </div>
+            </div>
+        </article>
+
+    </div>
+
+    <div class="progress-bar" id="progress-bar"></div>
+    <div class="slide-counter" id="slide-counter">1 / 11</div>
+
+    <div class="controls">
+        <button class="nav-btn" onclick="prevSlide()">Previous</button>
+        <button class="nav-btn" onclick="nextSlide()">Next</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress-bar');
+        const slideCounter = document.getElementById('slide-counter');
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                slide.style.visibility = 'hidden'; // Force hide others
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    slide.style.visibility = 'visible';
+
+                    // Reset chart animations to replay them if entering the slide
+                    const bars = slide.querySelectorAll('.chart-bar');
+                    if (bars.length > 0) {
+                        bars.forEach(bar => {
+                            bar.style.height = '0%';
+                            setTimeout(() => {
+                                if (bar.classList.contains('bar-1')) bar.style.height = '20%';
+                                if (bar.classList.contains('bar-2')) bar.style.height = '50%';
+                                if (bar.classList.contains('bar-3')) bar.style.height = '100%';
+                            }, 100);
+                        });
+                    }
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            slideCounter.innerText = `${currentSlide + 1} / ${slides.length}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // Initialize
+        updateSlides();
+    </script>
+</body>
+
+</html>

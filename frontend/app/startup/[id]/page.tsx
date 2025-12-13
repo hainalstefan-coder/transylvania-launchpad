@@ -11,15 +11,19 @@ import { useRouter } from 'next/navigation';
 import { useCampaign } from '../../../context/CampaignContext';
 import { useUser } from '../../../context/UserContext';
 
+import RoadmapTimeline from '../../../components/RoadmapTimeline';
+import MilestoneCard from '../../../components/MilestoneCard';
+
 export default function StartupPage() {
     const params = useParams();
     const router = useRouter();
     const account = useCurrentAccount();
     const { mutate: signAndExecuteTransaction } = useSignAndExecuteTransaction();
-    const { getCampaign, updateCampaignRaised } = useCampaign();
+    const { getCampaign, updateCampaignRaised, submitProof, castVote, runSentinelAudit } = useCampaign();
     const { profile, addInvestment, checkKycRequired } = useUser();
 
     const [amount, setAmount] = useState('');
+    const [activeMilestoneId, setActiveMilestoneId] = useState<string | null>(null);
 
     // Safety check for params.id
     const id = Array.isArray(params.id) ? params.id[0] : params.id;
@@ -27,18 +31,60 @@ export default function StartupPage() {
 
     // Fallback/Mock data for 'blockhex' or missing campaign
     const isMock = id === 'blockhex';
+    const mockRoadmap = [
+        {
+            id: 'm1',
+            title: 'Beta Launch',
+            description: 'Launch the beta version of the platform to a closed group of users.',
+            date: new Date(Date.now() - 86400000).toISOString(), // Yesterday
+            status: 'Under Review' as const,
+            proof: {
+                description: 'Beta is live at beta.blockhex.io. We have onboarded 500 users.',
+                url: 'https://beta.blockhex.io',
+                submittedAt: new Date().toISOString()
+            },
+            votes: [
+                { address: '0x123', approve: true, weight: '100' },
+                { address: '0x456', approve: false, weight: '50' }
+            ],
+            fundsToReleasePercent: 25,
+            auditStatus: 'idle' as const,
+            trustScore: null,
+            auditLog: []
+        },
+        {
+            id: 'm2',
+            title: 'Public Launch',
+            description: 'Official public launch and marketing campaign.',
+            date: new Date(Date.now() + 15552000000).toISOString(),
+            status: 'Upcoming' as const,
+            proof: null,
+            votes: [],
+            fundsToReleasePercent: 25,
+            auditStatus: 'idle' as const,
+            trustScore: null,
+            auditLog: []
+        }
+    ];
+
     const displayData = campaign || {
+        id: 'blockhex',
         name: isMock ? 'BlockHex Solutions' : 'Unknown Startup',
         description: isMock ?
             'BlockHex is revolutionizing the DeFi landscape on Sui by providing a unified liquidity layer that aggregates zk-rollups for seamless cross-chain interoperability. Our mission is to make high-frequency trading accessible, compliant, and insanely fast.' :
             'No description available.',
+        ticker: 'BHX',
         target: isMock ? '10,000' : '0',
         minAllocation: isMock ? '100' : '0',
         raised: isMock ? '5,200' : '0',
         imageUrl: '/startup_tech.png',
         softCap: isMock ? '2,000' : '0',
         deadline: isMock ? new Date(Date.now() + 864000000).toISOString() : new Date().toISOString(),
-        status: isMock ? 'Active' : 'Failed' // Default status for fallback
+        status: isMock ? 'Active' as const : 'Failed' as const,
+        phase: isMock ? 'MVP' : 'Idea',
+        metrics: isMock ? { revenue: '$50k', users: '5000', mrr: '$2k' } : {},
+        roadmap: isMock ? mockRoadmap : [],
+        fundsUnlockedPercent: 0
     };
 
     // Calculate user's investment in this campaign
@@ -169,8 +215,37 @@ export default function StartupPage() {
                         <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-purple-200">
                             {displayData.name}
                         </h1>
+                        {displayData.phase && (
+                            <div className="mt-2 inline-flex items-center px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-sm font-bold uppercase tracking-wider">
+                                {displayData.phase} Phase
+                            </div>
+                        )}
                     </div>
                 </div>
+
+                {/* Metrics Grid */}
+                {displayData.metrics && Object.values(displayData.metrics).some(v => v) && (
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {(displayData.metrics as any).revenue && (
+                            <div className="bg-slate-900/50 p-4 rounded-xl border border-white/5">
+                                <p className="text-slate-500 text-xs uppercase tracking-wider mb-1">Revenue</p>
+                                <p className="text-xl font-bold text-white font-mono">{(displayData.metrics as any).revenue}</p>
+                            </div>
+                        )}
+                        {(displayData.metrics as any).users && (
+                            <div className="bg-slate-900/50 p-4 rounded-xl border border-white/5">
+                                <p className="text-slate-500 text-xs uppercase tracking-wider mb-1">Users</p>
+                                <p className="text-xl font-bold text-white font-mono">{(displayData.metrics as any).users}</p>
+                            </div>
+                        )}
+                        {(displayData.metrics as any).mrr && (
+                            <div className="bg-slate-900/50 p-4 rounded-xl border border-white/5">
+                                <p className="text-slate-500 text-xs uppercase tracking-wider mb-1">MRR</p>
+                                <p className="text-xl font-bold text-white font-mono">{(displayData.metrics as any).mrr}</p>
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 <div className="prose prose-invert prose-lg max-w-none">
                     <h3 className="text-2xl font-bold text-white mb-4">About</h3>
@@ -178,12 +253,27 @@ export default function StartupPage() {
                         {displayData.description}
                     </p>
 
-                    <h3 className="text-2xl font-bold text-white mt-8 mb-4">Roadmap</h3>
-                    <ul className="list-disc pl-6 text-slate-300 space-y-2">
-                        <li>Q1 2026: Beta Launch on Sui Mainnet</li>
-                        <li>Q2 2026: Token Generation Event (TGE)</li>
-                        <li>Q3 2026: Mobile Wallet Integration</li>
-                    </ul>
+                    <h3 className="text-2xl font-bold text-white mt-8 mb-4">Milestone Roadmap</h3>
+                    <div className="flex flex-col gap-8">
+                        <RoadmapTimeline
+                            milestones={displayData.roadmap || []}
+                            activeMilestoneId={activeMilestoneId}
+                            onSelectMilestone={setActiveMilestoneId}
+                        />
+
+                        {activeMilestoneId && (
+                            <MilestoneCard
+                                milestone={displayData.roadmap.find(m => m.id === activeMilestoneId)!}
+                                campaignId={displayData.id}
+                                isOwner={true} // Enabled for demo purposes
+                                userInvestment={userInvestment}
+                                userAddress={account?.address}
+                                onSubmitProof={(proof) => submitProof(displayData.id, activeMilestoneId, proof)}
+                                onVote={(vote) => castVote(displayData.id, activeMilestoneId, vote)}
+                                onRunAudit={(proof) => runSentinelAudit(displayData.id, activeMilestoneId, proof)}
+                            />
+                        )}
+                    </div>
                 </div>
             </div>
 

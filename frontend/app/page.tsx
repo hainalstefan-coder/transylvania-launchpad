@@ -1,4 +1,5 @@
 "use client";
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Shield, Lock, RefreshCcw, CheckCircle, ArrowRight, Activity, Users } from 'lucide-react';
@@ -8,6 +9,12 @@ import { useCampaign } from '../context/CampaignContext';
 
 export default function Home() {
   const { campaigns } = useCampaign();
+  const [selectedPhase, setSelectedPhase] = useState<string | 'All'>('All');
+
+  const filteredCampaigns = selectedPhase === 'All'
+    ? campaigns
+    : campaigns.filter(c => c.phase === selectedPhase);
+
 
   const container = {
     hidden: { opacity: 0 },
@@ -178,7 +185,24 @@ export default function Home() {
           <Link href="/create" className="text-sm text-purple-400 hover:text-purple-300 font-semibold">View All &rarr;</Link>
         </div>
 
+        {/* Phase Filter */}
+        <div className="flex flex-wrap gap-2">
+          {['All', 'Idea', 'Prototype', 'MVP', 'Growth', 'Scaling'].map((phase) => (
+            <button
+              key={phase}
+              onClick={() => setSelectedPhase(phase)}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all border ${selectedPhase === phase
+                ? 'bg-purple-600 border-purple-500 text-white shadow-[0_0_15px_rgba(147,51,234,0.3)]'
+                : 'bg-white/5 border-white/10 text-slate-400 hover:bg-white/10 hover:text-white'
+                }`}
+            >
+              {phase}
+            </button>
+          ))}
+        </div>
+
         <motion.div
+          key={selectedPhase}
           variants={container}
           initial="hidden"
           whileInView="show"
@@ -186,7 +210,7 @@ export default function Home() {
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
         >
           {/* Dynamic Campaigns */}
-          {campaigns.map((campaign) => (
+          {filteredCampaigns.map((campaign) => (
             <motion.div variants={item} key={campaign.id} className="bg-slate-900/40 border border-white/5 rounded-3xl p-6 hover:border-purple-500/50 transition-all group hover:bg-slate-900/60 hover:-translate-y-1 duration-300 shadow-lg">
               <div className="h-56 w-full bg-slate-800 rounded-2xl mb-6 relative overflow-hidden group-hover:shadow-[0_0_20px_rgba(139,92,246,0.3)] transition-shadow">
                 <Image
@@ -195,9 +219,16 @@ export default function Home() {
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-110"
                 />
-                <div className={`absolute top-4 right-4 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider backdrop-blur-md border ${campaign.status === 'Active' ? 'bg-green-500 text-black border-transparent' : 'bg-black/50 text-white border-white/20'
-                  }`}>
-                  {campaign.status}
+                <div className="absolute top-4 right-4 flex flex-col gap-2 items-end">
+                  <div className={`text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider backdrop-blur-md border ${campaign.status === 'Active' ? 'bg-green-500/90 text-black border-transparent' : 'bg-black/50 text-white border-white/20'
+                    }`}>
+                    {campaign.status}
+                  </div>
+                  {campaign.phase && (
+                    <div className="text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider backdrop-blur-md border bg-purple-500/80 text-white border-transparent">
+                      {campaign.phase}
+                    </div>
+                  )}
                 </div>
               </div>
 
